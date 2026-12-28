@@ -172,7 +172,8 @@ def burst_random(
 
         if ratio != 1.0:
             N_zero = int(np.floor(N * (1 - ratio)))
-            br[-N_zero:] = 0.0
+            if N_zero:  # [-0:] would select the full burst.
+                br[-N_zero:] = 0.0
 
         bursts.append(br)
     bursts = np.asarray(bursts).flatten()

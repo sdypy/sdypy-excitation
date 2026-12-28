@@ -181,6 +181,13 @@ class TestBurstRandom:
         n_zero = int(np.floor(N * (1 - ratio)))
         assert np.all(x[-n_zero:] == 0.0)
 
+    @pytest.mark.parametrize("periodic", [True, False])
+    def test_subsample_zero_region_equals_full_burst(self, periodic):
+        kwargs = dict(N=64, n_bursts=2, periodic_bursts=periodic)
+        near_full = excitation.burst_random(ratio=0.99, rg=_rg(), **kwargs)
+        full = excitation.burst_random(ratio=1.0, rg=_rg(), **kwargs)
+        np.testing.assert_array_equal(near_full, full)
+
     def test_nonzero_burst_region(self):
         """The burst region (first ratio*N samples) must have at least one
         non-zero sample."""
