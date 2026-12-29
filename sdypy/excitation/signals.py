@@ -267,7 +267,8 @@ def sine_sweep(
         else:
             raise ValueError(f"Invalid sweep mode `mode`='{mode}'.")
 
-    s = np.sin(phase_t + phi)
+    phase_t = phase_t + phi
+    s = np.sin(phase_t)
     if freq_return:
         return s[:-1], phase_t[-1], freq[:-1]
     elif phi_end:
