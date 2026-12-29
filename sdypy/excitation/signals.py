@@ -125,7 +125,8 @@ def burst_random(
     :param N: Number of time points.
     :param A: Amplitude of the random signal. For 'uniform' distribution, this
         is the peak-to-peak amplitude, for 'normal' distribution this is the RMS.
-    :param ratio: The ratio of burst legth ot the total legth of the time series.
+    :param ratio: The ratio of burst length to the total length of the time series,
+        in the interval (0, 1].
     :param distribution: 'uniform', 'normal' or 'pseudorandom'. Defaults to 'uniform'.
     :param n_bursts: Number of burst repetition. The output time series will
         have `N*n_bursts` points. Defaults to 1.
@@ -150,6 +151,9 @@ def burst_random(
     """
     if not isinstance(n_bursts, int) or n_bursts < 1:
         raise ValueError('`n_bursts` must be a positive integer!')
+
+    if not 0 < ratio <= 1:
+        raise ValueError('`ratio` must be in the interval (0, 1]!')
 
     bursts = []
 

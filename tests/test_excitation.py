@@ -188,6 +188,11 @@ class TestBurstRandom:
         full = excitation.burst_random(ratio=1.0, rg=_rg(), **kwargs)
         np.testing.assert_array_equal(near_full, full)
 
+    @pytest.mark.parametrize("ratio", [-0.5, 0, 1.01, 2, float("nan")])
+    def test_ratio_out_of_range_raises(self, ratio):
+        with pytest.raises(ValueError, match="ratio"):
+            excitation.burst_random(N, ratio=ratio, rg=_rg())
+
     def test_nonzero_burst_region(self):
         """The burst region (first ratio*N samples) must have at least one
         non-zero sample."""
