@@ -290,6 +290,49 @@ class TestSineSweep:
         full = excitation.sine_sweep(t, phi=phi, freq_start=f0, **args)
         np.testing.assert_allclose(np.concatenate([start, rest]), full, atol=1e-12)
 
+    @pytest.mark.parametrize("mode,rate", [
+        ("linear", 3.0), ("linear", -1.5), ("logarithmic", 24.0), ("logarithmic", -24.0)])
+    def test_freq_end_continues_sweep_in_loop(self, mode, rate):
+        """Blocks joined with `phi_end` and `freq_end` equal one sweep; the
+        last sample of a block is not repeated."""
+        n, n_blocks, dt = 25, 4, 0.02
+        args = dict(sweep_rate=rate, mode=mode)
+        phi, freq = 0.43, 8.0
+        blocks = []
+        for _ in range(n_blocks):
+            x, phi, freq = excitation.sine_sweep(
+                np.arange(n) * dt, phi=phi, freq_start=freq, freq_end=True, **args)
+            blocks.append(x)
+        full, phi_full, freq_full = excitation.sine_sweep(
+            np.arange(n * n_blocks) * dt, phi=0.43, freq_start=8.0, freq_end=True, **args)
+        np.testing.assert_allclose(np.concatenate(blocks), full, atol=1e-11)
+        np.testing.assert_allclose([phi, freq], [phi_full, freq_full], rtol=1e-12)
+
+    @pytest.mark.parametrize("mode", ["linear", "logarithmic"])
+    def test_freq_end_is_one_step_after_freq_stop(self, mode):
+        t = np.arange(51) * 0.02  # 0 to 1 s
+        *_, freq_end = excitation.sine_sweep(
+            t, freq_start=4.0, freq_stop=8.0, mode=mode, freq_end=True)
+        expected = 8.0 + 4.0 * 0.02 if mode == "linear" else 8.0 * 2**0.02
+        assert freq_end == pytest.approx(expected, rel=1e-12)
+
+    @pytest.mark.parametrize("mode", ["linear", "logarithmic"])
+    @pytest.mark.parametrize("phi_end", [False, True])
+    def test_freq_end_return_values(self, mode, phi_end):
+        """`freq_end` adds to the returned values and changes none of them."""
+        args = dict(phi=0.43, freq_start=4.0, freq_stop=8.0, mode=mode, phi_end=phi_end)
+        t = np.arange(50) * 0.02
+        x, phase, freq = excitation.sine_sweep(t, freq_return=True, **args)
+        short = excitation.sine_sweep(t, freq_end=True, **args)
+        full = excitation.sine_sweep(t, freq_return=True, freq_end=True, **args)
+        assert len(short) == 3 and len(full) == 4
+        assert np.ndim(short[2]) == 0
+        assert short[2] == full[3]
+        for out in (short, full):
+            np.testing.assert_array_equal(out[0], x)
+            assert out[1] == phase
+        np.testing.assert_array_equal(full[2], freq)
+
     def test_freq_monotonically_increasing_linear(self):
         """For a linear up-sweep the instantaneous frequency should be
         strictly increasing."""

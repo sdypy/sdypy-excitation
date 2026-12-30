@@ -191,7 +191,7 @@ def burst_random(
 
 def sine_sweep(
     time, phi=0, freq_start=1, sweep_rate=None, freq_stop=None, 
-    mode='linear', phi_end=False, freq_return=False
+    mode='linear', phi_end=False, freq_return=False, freq_end=False
 ):
     """
     Generate a sine sweep signal time series.
@@ -207,23 +207,57 @@ def sine_sweep(
     :param mode: 'linear' or 'logarithmic', type of sweep, optional.
         Defaults to 'linear'.
     :param phi_end: If True, return (`sweep_sine`, `phi_end`), where
-       `phi_end` is the end phase which can be used as `phi` if this
-       function is called for another sweep.
+       `phi_end` is the phase one time step after the last sample, i.e. at
+       `time[-1] + dt`. Use it as `phi` to continue with another sweep, see
+       `freq_end`.
        Defaults to False.
     :param freq_return: If True, return (`sweep_sine`, `phi_end`, `freq`), where
        `freq` is the frequency array.
        Defaults to False.
+    :param freq_end: If True, return (`sweep_sine`, `phi_end`, `freq_end`),
+       where `freq_end` is the frequency in Hz at the same time as `phi_end`,
+       one time step after the last sample. Use it as `freq_start` to continue
+       with another sweep, see the notes and the second example. With
+       `freq_return` also True, return
+       (`sweep_sine`, `phi_end`, `freq`, `freq_end`).
+       Defaults to False.
     :returns: array of shape (N,), the generated sine sweep signal
+
+    Notes
+    -----
+    To continue a sweep with another segment:
+
+    - the first sample of the next segment is the sample that follows the last
+      one of the previous segment; the last sample is not repeated,
+    - `time` of the next segment starts at 0, because `phi` is the phase at
+      `time` = 0,
+    - `phi` and `freq_start` of the next segment are `phi_end` and `freq_end`
+      of the previous one. `freq_end` is neither `freq_stop` nor the last value
+      of `freq`, which both belong to the last sample of the previous segment.
 
     Example
     --------
     >>> import numpy as np
     >>> import matplotlib.pyplot as plt
-    >>> import pyExSi as es
+    >>> from sdypy import excitation
 
     >>> t = np.linspace(0,10,1000)
-    >>> x = es.sine_sweep(time=t, freq_start=0, freq_stop=5)
+    >>> x = excitation.sine_sweep(time=t, freq_start=0, freq_stop=5)
     >>> plt.plot(t, x)
+    >>> plt.show()
+
+    A sweep generated in blocks, without a jump between them:
+
+    >>> dt = 0.01
+    >>> t = np.arange(100) * dt  # time of every block starts at 0
+    >>> phi, freq = 0, 4
+    >>> blocks = []
+    >>> for _ in range(5):
+    ...     x, phi, freq = excitation.sine_sweep(
+    ...         time=t, phi=phi, freq_start=freq, sweep_rate=3, freq_end=True)
+    ...     blocks.append(x)
+    >>> x = np.concatenate(blocks)
+    >>> plt.plot(np.arange(500) * dt, x)
     >>> plt.show()
     """
     if sweep_rate is None:
@@ -232,7 +266,7 @@ def sine_sweep(
             sweep_rate = _sweep_rate(T, freq_start, freq_stop, mode)
         else:
             raise ValueError('`sweep_rate` is not given, please supply `freq_stop`.')
-    if phi_end or freq_return:
+    if phi_end or freq_return or freq_end:
         # prepare time
         time_ = np.zeros(len(time) + 1)
         time_[: len(time)] = time
@@ -254,7 +288,7 @@ def sine_sweep(
     else:
         raise ValueError(f"Invalid sweep mode `mode`='{mode}'.")
     
-    if freq_return:
+    if freq_return or freq_end:
         if mode == 'linear':
             freq = (sweep_rate * 0.5 * time_ * 2 + freq_start)
         elif mode == 'logarithmic':
@@ -269,7 +303,11 @@ def sine_sweep(
 
     phase_t = phase_t + phi
     s = np.sin(phase_t)
-    if freq_return:
+    if freq_return and freq_end:
+        return s[:-1], phase_t[-1], freq[:-1], freq[-1]
+    elif freq_end:
+        return s[:-1], phase_t[-1], freq[-1]
+    elif freq_return:
         return s[:-1], phase_t[-1], freq[:-1]
     elif phi_end:
         return s[:-1], phase_t[-1]
