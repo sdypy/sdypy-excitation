@@ -44,7 +44,7 @@ Import the module:
     PSD = sd.excitation.get_psd(freq, freq_lower, freq_upper) # one-sided flat-shaped PSD
 
     #get gaussian stationary signal
-    gausian_signal = sd.excitation.random_gaussian((N, PSD, fs))
+    gaussian_signal = sd.excitation.random_gaussian(N, PSD, fs)
 
     #get non-gaussian non-stationary signal, with kurtosis k_u=10
     #amplitude modulation, modulating signal defined by PSD
@@ -53,7 +53,7 @@ Import the module:
     delta_m_list = np.arange(.1,2.1,.5)
     p_list = np.arange(.1,2.1,.5)
     #get signal
-    nongaussian_nonstationary_signal = sd.excitation.nonstationary_signal(N,PSD,fs,k_u=5,modulating_signal=('PSD', PSD_modulating),param1_list=p_list,param2_list=delta_m_list)
+    nongaussian_nonstationary_signal = sd.excitation.nonstationary_signal(N,PSD,fs,k_u=10,modulating_signal=('PSD', PSD_modulating),param1_list=p_list,param2_list=delta_m_list)
 
 
 .. _documentation: https://sdypy-excitation.readthedocs.io/en/latest/

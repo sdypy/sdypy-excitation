@@ -73,3 +73,19 @@ plt.plot(t, sweep)
 plt.xlabel('Time [s]')
 plt.ylabel('Sine sweep [Unit]')
 plt.show()
+
+# sweep generated in blocks; phi and freq apply at the first sample of the next block
+dt = 0.01
+t = np.arange(200) * dt  # time of every block starts at 0
+phi, freq = 0, 1
+blocks = []
+for _ in range(5):
+    block, phi, freq = es.sine_sweep(
+        time=t, phi=phi, freq_start=freq, sweep_rate=0.5, freq_end=True
+    )
+    blocks.append(block)
+sweep = np.concatenate(blocks)
+plt.plot(np.arange(len(sweep)) * dt, sweep)
+plt.xlabel('Time [s]')
+plt.ylabel('Sine sweep [Unit]')
+plt.show()
