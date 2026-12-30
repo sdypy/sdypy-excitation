@@ -402,6 +402,7 @@ def get_psd(freq, freq_lower, freq_upper, variance=1):
     :type freq_upper: float
     :param variance: Variance of random process, described by PSD [unit^2]
     :type variance: float
+    :raises ValueError: If the selected frequency band has no positive width.
     :returns: one-sided flat-shaped PSD [unit^2/Hz]
 
     Example
@@ -426,7 +427,10 @@ def get_psd(freq, freq_lower, freq_upper, variance=1):
     """
     PSD = np.zeros(len(freq))
     indx = np.logical_and(freq >= freq_lower, freq <= freq_upper)
-    PSD_width = freq[indx][-1] - freq[indx][0]
+    band = freq[indx]
+    if band.size < 2 or band[-1] <= band[0]:
+        raise ValueError('The frequency band must span at least two distinct frequencies.')
+    PSD_width = band[-1] - band[0]
     PSD[indx] = variance / PSD_width  # area under PSD is variance
     return PSD
 

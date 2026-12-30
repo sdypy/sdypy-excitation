@@ -438,6 +438,12 @@ class TestGetPsd:
         bandwidth = FREQ[inside][-1] - FREQ[inside][0]
         assert pytest.approx(psd_val * bandwidth, rel=1e-9) == VARIANCE
 
+    @pytest.mark.parametrize('lower, upper', [(1.1, 1.9), (0.9, 1.1), (2., 2.)])
+    def test_band_without_positive_width(self, lower, upper):
+        freq = np.arange(4.0)
+        with pytest.raises(ValueError, match='frequency band'):
+            excitation.get_psd(freq, lower, upper)
+
     def test_amplitude_known_flat(self):
         """For variance=1 and a 10 Hz band (100-110 Hz) the PSD value should
         equal 1/10 = 0.1 (units: unit^2/Hz)."""
