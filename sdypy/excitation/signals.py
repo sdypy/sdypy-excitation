@@ -18,10 +18,10 @@ def uniform_random(N, rg=None):
     --------
     >>> import numpy as np
     >>> import matplotlib.pyplot as plt
-    >>> import pyExSi as es
+    >>> from sdypy import excitation
 
     >>> N = 100
-    >>> x = es.uniform_random(N=N)
+    >>> x = excitation.uniform_random(N=N)
     >>> plt.plot(x)
     >>> plt.show()
     """
@@ -51,10 +51,10 @@ def normal_random(N, rg=None):
     --------
     >>> import numpy as np
     >>> import matplotlib.pyplot as plt
-    >>> import pyExSi as es
+    >>> from sdypy import excitation
 
     >>> N = 100
-    >>> x = es.uniform_random(N=N)
+    >>> x = excitation.normal_random(N=N)
     >>> plt.plot(x)
     >>> plt.show()
     """
@@ -74,24 +74,24 @@ def pseudo_random(N, rg=None):
     """
     Pseudorandom distribution.
 
-    Generated random data has amplitude spectrum of magnuted 1 and 
+    Generated random data has amplitude spectrum of magnitude 1 and 
     uniformly distributed phase.
 
     :param N: Number of points.
     :type N: int
     :param rg: Initialized Generator object
     :type rg: numpy.random._generator.Generator
-    :returns: Random samples with amplitude spectrum of magnuted 1 and 
+    :returns: Random samples with amplitude spectrum of magnitude 1 and 
               uniformly distributed phase.
 
     Example
     --------
     >>> import numpy as np
     >>> import matplotlib.pyplot as plt
-    >>> import pyExSi as es
+    >>> from sdypy import excitation
 
     >>> N = 100
-    >>> x = es.pseudo_random(N=N)
+    >>> x = excitation.pseudo_random(N=N)
     >>> plt.plot(x)
     >>> plt.show()
     """
@@ -141,11 +141,11 @@ def burst_random(
     --------
     >>> import numpy as np
     >>> import matplotlib.pyplot as plt
-    >>> import pyExSi as es
+    >>> from sdypy import excitation
 
     >>> N = 1000
     >>> amplitude = 5
-    >>> x = es.burst_random(N, A=amplitude, ratio=0.1, distribution='normal', n_bursts=3)
+    >>> x = excitation.burst_random(N, A=amplitude, ratio=0.1, distribution='normal', n_bursts=3)
     >>> plt.plot(x)
     >>> plt.show()
     """
@@ -335,6 +335,8 @@ def impulse(N, n_start=0, width=None, amplitude=1.0, window='sine'):
 
     :param N: Number of points in time signal.
     :type N: int
+    :param n_start: Index of the first point of the pulse. Defaults to 0.
+    :type n_start: int
     :param width: Number of points for pulse width,  `None` results in width=N
     :type width: int
     :param amplitude: Amplitude of pulse.
@@ -347,16 +349,16 @@ def impulse(N, n_start=0, width=None, amplitude=1.0, window='sine'):
     --------
     >>> import numpy as np
     >>> import matplotlib.pyplot as plt
-    >>> import pyExSi as es
+    >>> from sdypy import excitation
 
     >>> N = 1000
     >>> n_start = 100
     >>> width = 200
     >>> amplitude = 3
-    >>> x_1 = es.impulse(N=N, n_start=n_start, width=width, amplitude=amplitude, window='triang')
-    >>> x_2 = es.impulse(N=N, n_start=n_start, width=width, amplitude=amplitude, window=('exponential',0,10))
+    >>> x_1 = excitation.impulse(N=N, n_start=n_start, width=width, amplitude=amplitude, window='triang')
+    >>> x_2 = excitation.impulse(N=N, n_start=n_start, width=width, amplitude=amplitude, window=('exponential',0,10))
     >>> t = np.linspace(0,10,N)
-    >>> plt.plot(t,x_1, label='tringular')
+    >>> plt.plot(t,x_1, label='triangular')
     >>> plt.plot(t,x_2, label='exponential')
     >>> plt.legend()
     >>> plt.show()
@@ -406,7 +408,7 @@ def get_psd(freq, freq_lower, freq_upper, variance=1):
     --------
     >>> import numpy as np
     >>> import matplotlib.pyplot as plt
-    >>> import pyExSi as es
+    >>> from sdypy import excitation
 
     >>> N = 1000 # number of data points of time signal
     >>> fs = 100 # sampling frequency [Hz]
@@ -416,10 +418,10 @@ def get_psd(freq, freq_lower, freq_upper, variance=1):
     >>> freq_lower = 10 # PSD lower frequency limit  [Hz]
     >>> freq_upper = 20 # PSD upper frequency limit [Hz]
 
-    >>> PSD = es.get_psd(freq, freq_lower, freq_upper) # one-sided flat-shaped PSD
+    >>> PSD = excitation.get_psd(freq, freq_lower, freq_upper) # one-sided flat-shaped PSD
     >>> plt.plot(freq,PSD)
-    >>> plt.xlabel(f [Hz])
-    >>> plt.ylabel(PSD [unit^2/Hz])
+    >>> plt.xlabel('f [Hz]')
+    >>> plt.ylabel('PSD [unit^2/Hz]')
     >>> plt.show()
     """
     PSD = np.zeros(len(freq))
@@ -454,7 +456,7 @@ def random_gaussian(N, PSD, fs, rg=None):
     --------
     >>> import numpy as np
     >>> import matplotlib.pyplot as plt
-    >>> import pyExSi as es
+    >>> from sdypy import excitation
 
     >>> N = 1000 # number of data points of time signal
     >>> fs = 100 # sampling frequency [Hz]
@@ -464,11 +466,11 @@ def random_gaussian(N, PSD, fs, rg=None):
     >>> freq_lower = 10 # PSD lower frequency limit  [Hz]
     >>> freq_upper = 20 # PSD upper frequency limit [Hz]
 
-    >>> PSD = es.get_psd(freq, freq_lower, freq_upper) # one-sided flat-shaped PSD
-    >>> x = es.random_gaussian(N, PSD, fs)
+    >>> PSD = excitation.get_psd(freq, freq_lower, freq_upper) # one-sided flat-shaped PSD
+    >>> x = excitation.random_gaussian(N, PSD, fs)
     >>> plt.plot(t,x)
-    >>> plt.xlabel(t [s])
-    >>> plt.ylabel(x [unit])
+    >>> plt.xlabel('t [s]')
+    >>> plt.ylabel('x [unit]')
     >>> plt.show()
     """
     ampl_spectra = np.sqrt(PSD * N * fs / 2)  # amplitude spectra
@@ -502,7 +504,7 @@ def stationary_nongaussian_signal(N, PSD, fs, s_k=0, k_u=3, mean=0, rg=None):
     :type fs: int, float
     :param s_k: skewness of returned signal
     :type s_k: int, float
-    :param k_u: kurtossis of returned signal
+    :param k_u: kurtosis of returned signal
     :type k_u: int, float
     :param mean: mean value of returned signal
     :type mean: int, float
@@ -522,7 +524,7 @@ def stationary_nongaussian_signal(N, PSD, fs, s_k=0, k_u=3, mean=0, rg=None):
     --------
     >>> import numpy as np
     >>> import matplotlib.pyplot as plt
-    >>> import pyExSi as es
+    >>> from sdypy import excitation
 
     >>> N = 1000 # number of data points of time signal
     >>> fs = 100 # sampling frequency [Hz]
@@ -532,13 +534,13 @@ def stationary_nongaussian_signal(N, PSD, fs, s_k=0, k_u=3, mean=0, rg=None):
     >>> freq_lower = 10 # PSD lower frequency limit  [Hz]
     >>> freq_upper = 20 # PSD upper frequency limit [Hz]
 
-    >>> PSD = es.get_psd(freq, freq_lower, freq_upper) # one-sided flat-shaped PSD
-    >>> x_gauss = es.random_gaussian(N, PSD, fs)
-    >>> x_ngauss = es.stationary_nongaussian_signal(N, PSD, fs, k_u = 5)
+    >>> PSD = excitation.get_psd(freq, freq_lower, freq_upper) # one-sided flat-shaped PSD
+    >>> x_gauss = excitation.random_gaussian(N, PSD, fs)
+    >>> x_ngauss = excitation.stationary_nongaussian_signal(N, PSD, fs, k_u = 5)
     >>> plt.plot(t, x_gauss, label='gaussian')
     >>> plt.plot(t, x_ngauss, label='non-gaussian')
-    >>> plt.xlabel(t [s])
-    >>> plt.ylabel(x [unit])
+    >>> plt.xlabel('t [s]')
+    >>> plt.ylabel('x [unit]')
     >>> plt.legend()
     >>> plt.show()
     """
@@ -629,7 +631,7 @@ def _get_nonstationary_signal_beta(N, PSD, fs, delta_n, alpha=1, beta=1, rg=None
     :type PSD: array
     :param fs: sampling frequency
     :type fs: int, float
-    :param delta_n: Distance beetwen consecutive beta distributed points. Smaller delta_n corresponds to hihger modulation frequency.
+    :param delta_n: Distance between consecutive beta distributed points. Smaller delta_n corresponds to higher modulation frequency.
     :type delta_n: int
     :param alpha: Parameter of beta distribution
     :type alpha: float
@@ -723,7 +725,7 @@ def nonstationary_signal(
     :type fs: {int, float}
     :param k_u: Desired kurtosis value of returned signal. Defaults to 3 (Gaussian random process).
     :type k_u: float
-    :param modulating_signal: Delects type of modulating signal and provides needed parameter.
+    :param modulating_signal: Selects type of modulating signal and provides needed parameter.
     :type modulating_signal: tuple with name and parameter.
     :param param1_list: List of first parameter for modulating signal generation. Contains parameters p or alpha
     :type param1_list: list of floats
@@ -763,7 +765,7 @@ def nonstationary_signal(
     --------
     >>> import numpy as np
     >>> import matplotlib.pyplot as plt
-    >>> import pyExSi as es
+    >>> from sdypy import excitation
 
     >>> N = 1000 # number of data points of time signal
     >>> fs = 100 # sampling frequency [Hz]
@@ -777,41 +779,42 @@ def nonstationary_signal(
 
     PSD of stationary and modulating signal
 
-    >>> PSD = es.get_psd(freq, freq_lower, freq_upper) # one-sided flat-shaped PSD
-    >>> PSD_modulating = es.get_psd(freq, freq_lower_mod, freq_upper_mod) # one-sided flat-shaped PSD
+    >>> PSD = excitation.get_psd(freq, freq_lower, freq_upper) # one-sided flat-shaped PSD
+    >>> PSD_modulating = excitation.get_psd(freq, freq_lower_mod, freq_upper_mod) # one-sided flat-shaped PSD
 
     Specify kurtosis and return non-stationary signal
 
     >>> k_u = 5
-    >>> x_nonstationary_1 = es.nonstationary_signal(N,PSD,fs,k_u=k_u,modulating_signal=('PSD',PSD_modulating))
+    >>> x_nonstationary_1 = excitation.nonstationary_signal(N,PSD,fs,k_u=k_u,modulating_signal=('PSD',PSD_modulating))
 
     Calculate kurtosis
 
-    >>> k_u_1 = es.get_kurtosis(x_nonstationary_1)
-    >>> print(f'desired kurtosis :{k_u:.3f}', actual kurtosis :{k_u_1:.3f}')
+    >>> k_u_1 = excitation.get_kurtosis(x_nonstationary_1)
+    >>> print(f'desired kurtosis :{k_u:.3f}, actual kurtosis :{k_u_1:.3f}')
 
     Refined array with amplitude modulation parameters
 
     >>> delta_m_list = np.arange(.1,2.1,.1)
     >>> p_list = np.arange(.1,2.1,.1)
-    >>> x_nonstationary_2 = es.nonstationary_signal(N,PSD,fs,k_u=k_u,modulating_signal=('PSD',PSD_modulating),
-                                                    param1_list=delta_m_list,param2_list=p_list)
-    >>> k_u_2 = es.get_kurtosis(x_nonstationary_2)
-    >>> print(f'desired kurtosis :{k_u:.3f}', actual kurtosis :{k_u_2:.3f}')
+    >>> x_nonstationary_2 = excitation.nonstationary_signal(N,PSD,fs,k_u=k_u,modulating_signal=('PSD',PSD_modulating),
+    ...                                                    param1_list=p_list,param2_list=delta_m_list)
+    >>> k_u_2 = excitation.get_kurtosis(x_nonstationary_2)
+    >>> print(f'desired kurtosis :{k_u:.3f}, actual kurtosis :{k_u_2:.3f}')
 
-    Define array of parameters alpha and beta
+    Modulating signal by cubic spline interpolation, with arrays of parameters alpha and beta
 
+    >>> delta_n = 2**4 # distance between interpolation points in samples
     >>> alpha_list = np.arange(1,4,.5)
     >>> beta_list = np.arange(1,4,.5)
-    >>> x_nonstationary_3 = es.nonstationary_signal(N,PSD,fs,k_u=10,modulating_signal=('CSI',delta_n),
-                                                        param1_list=alpha_list,param2_list=beta_list)
-    >>> k_u_3 = es.get_kurtosis(x_nonstationary_3)
-    >>> print(f'desired kurtosis :{k_u:.3f}', actual kurtosis :{k_u_3:.3f}')
+    >>> x_nonstationary_3 = excitation.nonstationary_signal(N,PSD,fs,k_u=k_u,modulating_signal=('CSI',delta_n),
+    ...                                                    param1_list=alpha_list,param2_list=beta_list)
+    >>> k_u_3 = excitation.get_kurtosis(x_nonstationary_3)
+    >>> print(f'desired kurtosis :{k_u:.3f}, actual kurtosis :{k_u_3:.3f}')
 
     >>> plt.plot(t, x_nonstationary_2, label='PSD')
-    >>> plt.plot(t, x_nonstationary_3, label='CSI)
-    >>> plt.xlabel(t [s])
-    >>> plt.ylabel(x [unit])
+    >>> plt.plot(t, x_nonstationary_3, label='CSI')
+    >>> plt.xlabel('t [s]')
+    >>> plt.ylabel('x [unit]')
     >>> plt.legend()
     >>> plt.show()
     """

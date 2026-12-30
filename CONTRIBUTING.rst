@@ -22,7 +22,7 @@ is as follows.
 
   .. code-block:: console
 
-      $ git clone ttps://github.com/sdypy/sdypy-excitation.git
+      $ git clone https://github.com/sdypy/sdypy-excitation.git
       $ cd sdypy-excitation
 
 * Create a branch for local development:

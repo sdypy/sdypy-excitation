@@ -58,8 +58,8 @@ nongaussian_nonstationary_signal_psd = es.nonstationary_signal(
     fs,
     k_u=k_u_target,
     modulating_signal=('PSD', PSD_modulating),
-    param1_list=delta_m_list,
-    param2_list=p_list,
+    param1_list=p_list,
+    param2_list=delta_m_list,
     seed=seed,
 )
 # calculate kurtosis
@@ -67,8 +67,8 @@ k_u_nonstationary_nongaussian_psd = es.get_kurtosis(
     nongaussian_nonstationary_signal_psd
 )
 
-# b) amplitude modulation, modulating signal defined by cubis spline intepolation. Points are based on beta distribution
-# Points are separated by delta_n = 2**8 samples (at fs=2**10)
+# b) amplitude modulation, modulating signal defined by cubic spline interpolation. Points are based on beta distribution
+# Points are separated by delta_n = 2**10 samples (at fs=2**10)
 delta_n = 2 ** 10
 # define array of parameters alpha and beta
 alpha_list = np.arange(1, 10, 1)
