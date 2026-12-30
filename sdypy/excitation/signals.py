@@ -207,23 +207,49 @@ def sine_sweep(
     :param mode: 'linear' or 'logarithmic', type of sweep, optional.
         Defaults to 'linear'.
     :param phi_end: If True, return (`sweep_sine`, `phi_end`), where
-       `phi_end` is the end phase which can be used as `phi` if this
-       function is called for another sweep.
+       `phi_end` is the phase one time step after the last sample, i.e. at
+       `time[-1] + dt`. Use it as `phi` to continue with another sweep, see
+       the notes and the second example.
        Defaults to False.
     :param freq_return: If True, return (`sweep_sine`, `phi_end`, `freq`), where
        `freq` is the frequency array.
        Defaults to False.
     :returns: array of shape (N,), the generated sine sweep signal
 
+    Notes
+    -----
+    To continue a sweep with another segment:
+
+    - the first sample of the next segment is the sample that follows the last
+      one of the previous segment; the last sample is not repeated,
+    - `time` of the next segment starts at 0, because `phi` is the phase at
+      `time` = 0,
+    - `freq_start` of the next segment is the frequency at that following
+      sample. This is neither `freq_stop` nor the last value of `freq`, which
+      both belong to the last sample of the previous segment.
+
     Example
     --------
     >>> import numpy as np
     >>> import matplotlib.pyplot as plt
-    >>> import pyExSi as es
+    >>> from sdypy import excitation
 
     >>> t = np.linspace(0,10,1000)
-    >>> x = es.sine_sweep(time=t, freq_start=0, freq_stop=5)
+    >>> x = excitation.sine_sweep(time=t, freq_start=0, freq_stop=5)
     >>> plt.plot(t, x)
+    >>> plt.show()
+
+    Two segments that continue without a jump, up at 3 Hz/s and then at 1 Hz/s:
+
+    >>> dt = 0.01
+    >>> t = np.arange(100) * dt  # 0 to 0.99 s, both segments start at 0
+    >>> x_1, phi_next = excitation.sine_sweep(
+    ...     time=t, freq_start=4, sweep_rate=3, phi_end=True)
+    >>> freq_next = 4 + 3 * (t[-1] + dt)  # at 1.00 s, the next sample
+    >>> x_2 = excitation.sine_sweep(
+    ...     time=t, phi=phi_next, freq_start=freq_next, sweep_rate=1)
+    >>> x = np.concatenate([x_1, x_2])
+    >>> plt.plot(np.arange(200) * dt, x)
     >>> plt.show()
     """
     if sweep_rate is None:
