@@ -274,6 +274,22 @@ class TestSineSweep:
         assert s.shape == (self.N_sweep,)
         assert freq.shape == (self.N_sweep,)
 
+    @pytest.mark.parametrize("mode,rate", [("linear", 3.0), ("logarithmic", 24.0)])
+    @pytest.mark.parametrize("phi", [-0.37, 0.43])
+    @pytest.mark.parametrize("freq_return", [False, True])
+    def test_end_phase_continues_sweep(self, mode, rate, phi, freq_return):
+        t = np.arange(50) * 0.02
+        f0 = 4.0
+        args = dict(mode=mode, sweep_rate=rate)
+        start, end_phase, *_ = excitation.sine_sweep(
+            t[:25], phi=phi, freq_start=f0, phi_end=not freq_return,
+            freq_return=freq_return, **args
+        )
+        f_next = f0 + rate*t[25] if mode == "linear" else f0 * 2**(rate*t[25] / 60)
+        rest = excitation.sine_sweep(t[:25], phi=end_phase, freq_start=f_next, **args)
+        full = excitation.sine_sweep(t, phi=phi, freq_start=f0, **args)
+        np.testing.assert_allclose(np.concatenate([start, rest]), full, atol=1e-12)
+
     def test_freq_monotonically_increasing_linear(self):
         """For a linear up-sweep the instantaneous frequency should be
         strictly increasing."""
