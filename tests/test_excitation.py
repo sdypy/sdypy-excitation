@@ -427,24 +427,44 @@ class TestGetPsd:
     def test_variance_integral(self):
         """The integral (sum * df) of a one-sided PSD must equal the variance.
 
-        get_psd sets PSD[indx] = variance / bandwidth, where
-        bandwidth = freq[indx][-1] - freq[indx][0].  The actual integral via
-        the trapezoidal rule may differ slightly from the nominal variance
-        because the frequency resolution is finite.  We check that the flat
-        PSD value * the exact bandwidth equals the requested variance.
+        Each frequency in the band represents a bin of width df, so the band
+        is n * df wide, not freq[inside][-1] - freq[inside][0].
         """
-        inside = (FREQ >= FREQ_LO) & (FREQ <= FREQ_HI)
-        psd_val = PSD_FLAT[inside][0]
-        bandwidth = FREQ[inside][-1] - FREQ[inside][0]
-        assert pytest.approx(psd_val * bandwidth, rel=1e-9) == VARIANCE
+        df = FREQ[1] - FREQ[0]
+        assert np.sum(PSD_FLAT) * df == pytest.approx(VARIANCE, rel=1e-9)
+
+    @pytest.mark.parametrize('freq_upper', [100.1, 100.5, 101., 110., 200.])
+    def test_signal_variance(self, freq_upper):
+        """The generated signal has the requested variance, also for a narrow band."""
+        n, fs = 10000, 1000
+        freq = np.arange(n // 2 + 1) * fs / n
+        psd = excitation.get_psd(freq, 100., freq_upper, variance=VARIANCE)
+        x = excitation.random_gaussian(n, psd, fs, rg=_rg())
+        assert np.var(x) == pytest.approx(VARIANCE, rel=1e-9)
+
+    @pytest.mark.parametrize('freq', [
+        np.arange(10.)[::-1],                 # decreasing
+        np.array([0., 1., 2., 2., 3., 4.]),   # repeated value
+        np.array([0., 1., 3., 2., 4., 5.]),   # not sorted
+        np.array([0., 1., 2., np.nan, 4.]),
+    ])
+    def test_freq_not_increasing(self, freq):
+        with pytest.raises(ValueError, match='strictly increasing'):
+            excitation.get_psd(freq, 1., 4.)
+
+    @pytest.mark.parametrize('lower, upper', [(1.1, 1.9), (0.9, 1.1), (2., 2.)])
+    def test_band_without_positive_width(self, lower, upper):
+        freq = np.arange(4.0)
+        with pytest.raises(ValueError, match='frequency band'):
+            excitation.get_psd(freq, lower, upper)
 
     def test_amplitude_known_flat(self):
         """For variance=1 and a 10 Hz band (100-110 Hz) the PSD value should
-        equal 1/10 = 0.1 (units: unit^2/Hz)."""
+        equal 1/11 (units: unit^2/Hz): 11 frequencies, each 1 Hz wide."""
         freq = np.arange(0, 501, 1.0)  # 0..500 Hz, df=1 Hz
         psd = excitation.get_psd(freq, 100.0, 110.0, variance=1.0)
         inside = (freq >= 100.0) & (freq <= 110.0)
-        expected = 1.0 / (110.0 - 100.0)
+        expected = 1.0 / 11.0
         np.testing.assert_allclose(psd[inside], expected, rtol=1e-9)
 
 

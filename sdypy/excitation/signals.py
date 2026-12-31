@@ -394,7 +394,12 @@ def get_psd(freq, freq_lower, freq_upper, variance=1):
     """
     One-sided flat-shaped power spectral density (PSD).
 
-    :param freq: Frequency vector [Hz]
+    Each frequency in the band represents a frequency bin, so the band width is the
+    sum of the bin widths: ``n * df`` for ``n`` equally spaced frequencies in the band.
+    A signal generated from this PSD (e.g. with `random_gaussian`) then has the
+    requested variance, if the band excludes 0 Hz and the Nyquist frequency.
+
+    :param freq: Frequency vector, strictly increasing [Hz]
     :type freq: array
     :param freq_lower: Lower frequency of PSD [Hz]
     :type freq_lower: float
@@ -402,6 +407,8 @@ def get_psd(freq, freq_lower, freq_upper, variance=1):
     :type freq_upper: float
     :param variance: Variance of random process, described by PSD [unit^2]
     :type variance: float
+    :raises ValueError: If `freq` is not strictly increasing, or if fewer than two of
+        its values are within the frequency band.
     :returns: one-sided flat-shaped PSD [unit^2/Hz]
 
     Example
@@ -424,9 +431,15 @@ def get_psd(freq, freq_lower, freq_upper, variance=1):
     >>> plt.ylabel('PSD [unit^2/Hz]')
     >>> plt.show()
     """
+    if not np.all(np.diff(freq) > 0):
+        raise ValueError('`freq` must be strictly increasing.')
     PSD = np.zeros(len(freq))
     indx = np.logical_and(freq >= freq_lower, freq <= freq_upper)
-    PSD_width = freq[indx][-1] - freq[indx][0]
+    if np.count_nonzero(indx) < 2:
+        raise ValueError(
+            'The frequency band must contain at least two values of `freq`.'
+        )
+    PSD_width = np.sum(np.gradient(freq)[indx])  # sum of the bin widths
     PSD[indx] = variance / PSD_width  # area under PSD is variance
     return PSD
 
