@@ -9,6 +9,16 @@ def test_version():
     assert isinstance(es.__version__, str)
 
 
+def _reference_variance(freq, freq_lower, freq_upper):
+    """Variance that gives the PSD level of the frozen data.
+
+    The frozen data normalise the PSD with (n - 1) * df instead of n * df, where n is
+    the number of frequencies in the band.
+    """
+    n = np.count_nonzero((freq >= freq_lower) & (freq <= freq_upper))
+    return n / (n - 1)
+
+
 def test_data_nonstationarity():
 
     with open('./tests/test_data_nonstationarity.pkl', 'rb') as the_file:
@@ -33,7 +43,9 @@ def test_data_nonstationarity():
     seed = test_data['seed']
 
     results = {}
-    results['PSD'] = es.get_psd(freq, freq_lower, freq_upper)  # one-sided flat-shaped PSD
+    results['PSD'] = es.get_psd(
+        freq, freq_lower, freq_upper, variance=_reference_variance(freq, freq_lower, freq_upper)
+    )  # one-sided flat-shaped PSD
 
     # Random Generator
     rg = np.random.default_rng(seed)
@@ -51,7 +63,9 @@ def test_data_nonstationarity():
 
     # get non-gaussian non-stationary signal, with kurtosis k_u=10
     # a) amplitude modulation, modulating signal defined by PSD
-    results['PSD modulating'] = es.get_psd(freq, freq_lower=1, freq_upper=10)
+    results['PSD modulating'] = es.get_psd(
+        freq, freq_lower=1, freq_upper=10, variance=_reference_variance(freq, 1, 10)
+    )
     # define array of parameters delta_m and p
     delta_m_list = test_data['delta m list']
     p_list = test_data['p list']
